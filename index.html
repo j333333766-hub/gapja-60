@@ -39,10 +39,12 @@ input{width:120px;min-height:46px;padding:4px 10px;font-size:22px;border:1px sol
 .lab{font-weight:600}
 table{border-collapse:collapse;width:100%;max-width:560px;font-variant-numeric:tabular-nums}
 th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{background:var(--inset);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:14px}.two table{margin-top:6px}.two td small{display:block;color:var(--dim)}
+.two .hit{color:var(--red);font-weight:600;background:#FBEDEA}.two .hit small{color:var(--red)}
 .cand .hit{font-weight:600;background:#FBEDEA}
 .years{display:flex;flex-wrap:wrap;gap:6px}.years span{padding:3px 11px;border:1px solid var(--line);border-radius:4px;font-variant-numeric:tabular-nums}
 .q{font-size:20px;font-weight:500}.msg{min-height:54px;margin-top:10px}.good{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
-@media(max-width:620px){.k10{grid-template-columns:repeat(5,1fr)}.k12{grid-template-columns:repeat(6,1fr)}h1{font-size:26px}}
+@media(max-width:620px){.two{grid-template-columns:1fr}.k10{grid-template-columns:repeat(5,1fr)}.k12{grid-template-columns:repeat(6,1fr)}h1{font-size:26px}}
 </style>
 </head>
 <body>
@@ -50,7 +52,7 @@ th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{backgrou
 <h1>육십갑자 계산하기</h1>
 <p class="dim">연도를 10과 12로 나눈 나머지만 알면 그해의 이름을 알 수 있습니다.</p>
 <nav>
-<a href="#y2g">연도 → 간지</a><a href="#g2y">간지 → 연도</a><a href="#quiz">역사 퀴즈</a>
+<a href="#y2g">연도 → 간지</a><a href="#pair">나머지와 순서쌍</a><a href="#g2y">간지 → 연도</a><a href="#quiz">역사 퀴즈</a>
 <a href="gear.html">톱니바퀴 돌려 보기</a><a href="baekbeom.html">백범광장 안내판 풀기</a>
 </nav>
 
@@ -59,6 +61,18 @@ th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{backgrou
 <p>10으로 나눈 나머지가 십간을, 12로 나눈 나머지가 십이지를 정합니다.</p>
 <div class="row"><button id="dn" aria-label="이전 해">◀</button><input id="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년</span><button id="up" aria-label="다음 해">▶</button></div>
 <div id="out1" aria-live="polite"></div>
+</section>
+
+<section id="pair">
+<h2>12로 나눈 나머지와 순서쌍</h2>
+<p>12로 나눈 나머지 하나는 (3으로 나눈 나머지, 4로 나눈 나머지) 순서쌍 하나와 짝을 이룹니다. 나머지 12개와 순서쌍 3×4=12개가 빠짐없이, 겹치지 않게 <b>일대일로 대응</b>합니다.</p>
+<div id="pnow" class="eq" aria-live="polite"></div>
+<div class="two">
+<div><div class="lab">나머지 → 순서쌍</div><table id="pt"></table></div>
+<div><div class="lab">순서쌍 → 나머지</div><table id="pg"></table>
+<p class="dim" style="margin-top:12px">표의 열두 칸에 0부터 11까지가 한 번씩만 나옵니다. 3과 4의 최소공배수가 12라서 0부터 11까지는 같은 순서쌍이 다시 나오지 않기 때문입니다.</p>
+<p class="dim">그래서 12로 직접 나누지 않고 3과 4로 나눈 나머지만 구해도 십이지를 찾을 수 있습니다.</p></div>
+</div>
 </section>
 
 <section id="g2y">
@@ -92,11 +106,17 @@ const EV=[[1392,'조선 건국'],[1398,'제1차 왕자의 난'],[1446,'훈민정
 const $=i=>document.getElementById(i),gi=y=>(y+6)%10,zi=y=>(y+8)%12,nm=y=>G[gi(y)]+Z[zi(y)];
 let y=new Date().getFullYear(),g=8,z=4;
 function calc(){
+  pairs();
   if(!(y>=1&&y<=9999)){$('out1').innerHTML='<p class="bad">1부터 9999까지의 연도를 입력하세요.</p>';return}
   const a=gi(y),b=zi(y);
   $('out1').innerHTML=`<div class="eq">${y} ÷ 10 = ${Math.floor(y/10)} … <b>${y%10}</b> → 십간 ${G[a]}(${GH[a]})</div>
   <div class="eq">${y} ÷ 12 = ${Math.floor(y/12)} … <b>${y%12}</b> → 십이지 ${Z[b]}(${ZH[b]})</div>
   <div class="res">${nm(y)}년 <small>${GH[a]+ZH[b]}, ${C[a>>1]} ${A[b]}의 해</small></div>`}
+function pairs(){
+  const ok=y>=1&&y<=9999,m=ok?y%12:-1,h=n=>n==m?' class="hit"':'',R=[...Array(12).keys()];
+  $('pnow').innerHTML=ok?`${y}년: 3으로 나눈 나머지 <b>${y%3}</b>, 4로 나눈 나머지 <b>${y%4}</b> → (${y%3}, ${y%4}) ↔ 12로 나눈 나머지 <b>${m}</b> → 십이지 ${Z[zi(m)]}(${ZH[zi(m)]})`:'';
+  $('pt').innerHTML='<tr><th>÷12</th><th>÷3</th><th>÷4</th><th>순서쌍</th><th>십이지</th></tr>'+R.map(n=>`<tr${h(n)}><td>${n}</td><td>${n%3}</td><td>${n%4}</td><td>(${n%3}, ${n%4})</td><td>${Z[zi(n)]} ${A[zi(n)]}</td></tr>`).join('');
+  $('pg').innerHTML='<tr><th>÷3 \\ ÷4</th>'+[0,1,2,3].map(b=>`<th>${b}</th>`).join('')+'</tr>'+[0,1,2].map(a=>`<tr><th>${a}</th>`+[0,1,2,3].map(b=>{const n=R.find(v=>v%3==a&&v%4==b);return `<td${h(n)}>${n}<small>${Z[zi(n)]}</small></td>`}).join('')+'</tr>').join('')}
 function setY(v){y=v;$('yr').value=v;calc()}
 $('yr').oninput=e=>{y=/^\d+$/.test(e.target.value)?+e.target.value:NaN;calc()};
 $('dn').onclick=()=>setY(Math.max(1,(y||2)-1));$('up').onclick=()=>setY(Math.min(9999,(y||0)+1));
