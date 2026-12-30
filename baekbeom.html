@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>백범광장 안내판 · 간지를 연도로</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --card:#FFFFFF; --inset:#F7F6F2; --line:#E4E1DA; --line2:#EFEDE7;
+  --ink:#15181D; --dim:#6F7681; --dim2:#8B9199;
+  --navy:#1B4E8C; --band:#2C6EB0; --red:#C0392B; --done:#15644E;
+  --bone:#7C7563;
+  --mok:#17708C; --hwa:#BF3B2B; --to:#8F6712; --geum:#6E757E; --su:#262A30;
+  --accent:var(--to);
+  --serif:'Gowun Batang','Nanum Myeongjo','Apple SD Gothic Neo','Malgun Gothic',serif;
+  --sans:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+  --mono:'IBM Plex Mono','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--ink); font-family:var(--sans); font-weight:300;
+  -webkit-font-smoothing:antialiased; line-height:1.6}
+.page{max-width:820px; margin:0 auto; padding:20px 18px 200px}
+button{font-family:var(--sans); font-size:13px; font-weight:400; color:var(--ink);
+  background:var(--inset); border:1px solid var(--line); border-radius:3px; padding:7px 12px; cursor:pointer;
+  transition:border-color .2s, background .2s, color .2s}
+button:hover{border-color:var(--navy); background:#fff}
+button:focus-visible{outline:2px solid var(--navy); outline-offset:2px}
+button.primary{background:var(--navy); border-color:var(--navy); color:#fff}
+button.primary:hover{background:#16406F}
+button.ghost{background:transparent; border-color:transparent; color:var(--dim)}
+button.ghost:hover{color:var(--ink); border-color:var(--line)}
+
+/* ---------- 도구 막대 ---------- */
+.toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.toolbar .lead{font-family:var(--serif); font-size:15px; font-weight:700}
+.toolbar .sp{margin-left:auto; display:flex; gap:8px; align-items:center}
+.count{font-family:var(--mono); font-size:12px; color:var(--dim)}
+.count b{color:var(--navy); font-weight:600}
+
+/* ---------- 안내판 ---------- */
+.board{border:1px solid #C9D5E4; border-radius:3px; overflow:hidden; background:#fff;
+  box-shadow:0 2px 10px rgba(27,78,140,.10)}
+.band{height:58px; background:linear-gradient(100deg,#1B4E8C,#3A80C4);
+  clip-path:polygon(0 0,100% 0,100% 100%,0 62%)}
+.board-in{padding:4px 34px 30px}
+.title{font-family:var(--serif); font-weight:700; font-size:clamp(28px,5vw,40px); color:var(--navy);
+  letter-spacing:.42em; text-align:center; margin:10px 0 18px; text-indent:.42em}
+.meta{border:1px solid #DCE5F0; background:#F6F9FC; border-radius:2px; padding:12px 16px;
+  font-size:13px; line-height:1.85; font-weight:500; color:#2A3442; margin-bottom:22px}
+.body p{font-size:14.5px; line-height:1.95; margin:0 0 15px; color:#1E232B; word-break:keep-all}
+.sig{text-align:center; font-family:var(--serif); font-size:15px; color:var(--navy); margin:24px 0 0}
+.foot-strip{height:8px; background:linear-gradient(90deg,#1B4E8C,#5D9AD4)}
+
+/* 간지 조각 */
+.gz{display:inline; font:inherit; font-weight:500; color:var(--red); background:#FBECE9;
+  border:0; border-bottom:1.5px dotted var(--red); border-radius:2px; padding:0 3px; cursor:pointer;
+  transition:background .15s, color .15s}
+.gz:hover{background:#F6D8D2}
+.gz.active{background:var(--red); color:#fff; border-bottom-color:var(--red)}
+.gz.done{color:var(--done); background:#E9F3EF; border-bottom:1.5px solid var(--done); font-weight:600}
+.gz.done:hover{background:#D9EBE4}
+.gz:focus-visible{outline:2px solid var(--navy); outline-offset:1px}
+
+.hintline{margin:16px 0 0; font-size:12.5px; color:var(--dim)}
+.finish{margin-top:16px; padding:14px 16px; border:1px solid #BFE0D3; background:#F0F8F5;
+  border-radius:3px; font-size:13.5px; color:#14513E; display:none}
+.finish.on{display:block}
+.finish b{font-weight:600}
+
+/* ---------- 하단 입력 바 ---------- */
+.askbar{position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line);
+  box-shadow:0 -3px 14px rgba(20,25,35,.08); transform:translateY(105%); transition:transform .25s ease; z-index:40}
+.askbar.on{transform:none}
+.ask-in{max-width:820px; margin:0 auto; padding:14px 18px 16px}
+.ask-row{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.ask-q{font-size:14.5px; margin-right:2px}
+.ask-q b{font-family:var(--serif); font-weight:700; font-size:17px; color:var(--red)}
+.ask-q.solved b{color:var(--done)}
+input.ybox{font-family:var(--mono); font-weight:600; font-size:20px; width:5.4ch; text-align:center;
+  border:0; border-bottom:2px solid var(--navy); background:transparent; color:var(--ink); padding:1px 0}
+input.ybox:focus{outline:none; border-bottom-color:var(--red)}
+.ask-msg{margin-top:9px; font-size:13px; color:var(--dim); min-height:20px}
+.ask-msg.ok{color:var(--done)}
+.ask-msg.no{color:var(--red)}
+.ask-msg b{font-weight:600}
+
+/* ---------- 팝업 ---------- */
+.modal{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+  background:rgba(22,28,38,.42); padding:18px}
+.modal.on{display:flex}
+.sheet{background:#fff; border-radius:5px; width:min(940px,100%); max-height:92vh; overflow:auto;
+  box-shadow:0 18px 50px rgba(15,20,30,.28)}
+.sheet-head{display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line2);
+  position:sticky; top:0; background:#fff; z-index:2}
+.sheet-head h2{font-family:var(--serif); font-size:17px; margin:0; font-weight:700}
+.sheet-head .x{margin-left:auto}
+.sheet-body{padding:18px 20px 22px}
+.mgrid{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:20px; align-items:start}
+
+/* 기어 */
+svg#stage{display:block; width:100%; height:auto; touch-action:none; user-select:none}
+svg#stage:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.gear-body{fill:#FBFAF6; stroke-width:2.2; transition:stroke .5s ease}
+#gearL .gear-body{stroke:var(--accent)}
+#gearR .gear-body{stroke:var(--bone)}
+.pitch{fill:none; stroke:#DFDCD4; stroke-width:1; stroke-dasharray:2 7}
+.tick{stroke:#D3CFC6; stroke-width:1.4}
+.lbl{font-family:var(--serif); font-size:25px; fill:#767C86; text-anchor:middle; transition:fill .3s}
+.num{font-family:var(--mono); font-size:12px; fill:#858B94; text-anchor:middle; transition:fill .3s}
+.num.big{font-size:26px; font-weight:600}
+#gearL .lbl.cur{fill:var(--accent); font-weight:700; font-size:30px}
+#gearR .lbl.cur{fill:var(--ink); font-weight:700; font-size:30px}
+.lbl.cur+.num{fill:var(--ink)}
+.hub{fill:#fff; stroke:var(--line); stroke-width:1}
+.hubtxt{font-family:var(--sans); font-size:13px; fill:var(--dim); text-anchor:middle; font-weight:400}
+.hubnum{font-family:var(--mono); font-size:11px; fill:var(--dim2); text-anchor:middle}
+.bracket{fill:none; stroke:var(--accent); stroke-width:1.6; transition:stroke .5s ease}
+.meshline{stroke:var(--accent); stroke-width:1; opacity:.45; transition:stroke .5s ease}
+.hit{fill:transparent; cursor:grab}
+.hit.dragging{cursor:grabbing}
+.gwrap{border:1px solid var(--line); border-radius:4px; padding:4px 4px 0}
+.gctl{display:flex; align-items:center; gap:8px; padding:10px 10px 11px; border-top:1px solid var(--line2); flex-wrap:wrap}
+input[type=range]{flex:1; min-width:120px; -webkit-appearance:none; appearance:none; height:22px; background:transparent; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px; background:#DEDBD3}
+input[type=range]::-moz-range-track{height:2px; background:#DEDBD3}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:14px; height:14px; border-radius:50%;
+  background:var(--accent); margin-top:-6px; transition:background .5s}
+input[type=range]::-moz-range-thumb{width:14px; height:14px; border:0; border-radius:50%; background:var(--accent)}
+
+/* 오른쪽 패널 */
+.mrow{display:flex; align-items:baseline; gap:7px; padding-bottom:10px; border-bottom:1px solid var(--line2)}
+input#wYear{font-family:var(--mono); font-weight:600; font-size:26px; width:5ch; text-align:center;
+  border:0; border-bottom:1px dashed var(--dim2); background:transparent; color:var(--ink); padding:0 0 2px}
+input#wYear:focus{outline:none; border-bottom-color:var(--accent)}
+.mrow .u{font-size:15px; color:var(--dim)}
+.mrow .res{margin-left:auto; font-family:var(--serif); font-size:24px; font-weight:700}
+.mrow .res .g{color:var(--accent)} .mrow .res .z{color:var(--bone)}
+.eq{font-family:var(--mono); font-size:13.5px; color:var(--dim); margin-top:12px; white-space:nowrap}
+.eq .r{color:var(--ink); font-weight:600}
+.target{margin-top:16px; padding:14px; border:1px solid var(--line); border-radius:3px; background:var(--inset)}
+.target h4{margin:0 0 8px; font-size:12px; letter-spacing:.12em; color:var(--dim); font-family:var(--mono); font-weight:500}
+.target .want{font-family:var(--serif); font-size:21px; font-weight:700; color:var(--red)}
+.cond{font-size:12.5px; color:var(--dim); margin-top:8px; line-height:1.8}
+.cond b{font-family:var(--mono); color:var(--ink); font-weight:600}
+.cands{display:flex; flex-wrap:wrap; gap:5px; margin-top:10px}
+.cands button{font-family:var(--mono); font-size:12.5px; padding:5px 9px; background:#fff}
+.cands button.hit{border-color:var(--done); color:var(--done); font-weight:600}
+.putrow{margin-top:12px; display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.badge{font-size:12px; padding:3px 8px; border-radius:2px; background:#E9F3EF; color:var(--done); display:none}
+.badge.on{display:inline-block}
+
+/* 나머지 표 */
+.tables{margin-top:20px; display:grid; gap:14px}
+.tscroll{overflow-x:auto}
+table.rem{border-collapse:collapse; width:100%; min-width:520px; font-size:13px}
+table.rem th,table.rem td{border:1px solid #C8CED8; text-align:center; padding:6px 2px; font-weight:400}
+table.rem th{font-family:var(--serif); font-size:15px}
+table.rem td{font-family:var(--mono); color:#2A3442}
+table.rem .lead{font-family:var(--sans); font-size:12.5px; font-weight:500; white-space:nowrap; padding:6px 8px}
+#tabJi th{background:#E3ECF6} #tabJi .lead{background:#E3ECF6}
+#tabGan th{background:#FBE8DA} #tabGan .lead{background:#FBE8DA}
+table.rem .on{outline:2px solid var(--accent); outline-offset:-2px; font-weight:700; color:var(--ink)}
+table.rem th.on{color:var(--accent)}
+
+@media (max-width:820px){
+  .mgrid{grid-template-columns:1fr}
+  .board-in{padding:4px 18px 24px}
+  .page{padding:16px 14px 220px}
+}
+@media (max-width:620px){
+  .lbl{font-size:30px} .num{font-size:14px}
+  #gearL .lbl.cur,#gearR .lbl.cur{font-size:35px}
+  .hubtxt{font-size:15px} .hubnum{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important} }
+</style>
+</head>
+<body>
+
+<div class="page">
+<a href="./" style="display:inline-block;margin:0 0 12px;font-size:14px;color:#1B4E8C">← 육십갑자 계산하기</a>
+  <div class="toolbar">
+    <span class="lead">인천대공원 백범광장 안내판</span>
+    <span class="count"><b id="cDone">0</b> / <b id="cAll">8</b>곳 바꿈</span>
+    <span class="sp">
+      <button id="openWheelTop">육십갑자 톱니바퀴</button>
+      <button id="resetAll" class="ghost">처음부터</button>
+    </span>
+  </div>
+
+  <article class="board">
+    <div class="band"></div>
+    <div class="board-in">
+      <h1 class="title">백범광장</h1>
+      <div class="meta">
+        국가보훈처 현충시설<br>
+        관리번호 : 14-1-10<br>
+        관리자 : 인천대공원사업소<br>
+        소재지 : 인천광역시 남동구 무네미로 238
+      </div>
+      <div class="body">
+        <p>백범 김구선생(<button class="gz" data-i="0">병자년</button>~<button class="gz" data-i="1">기축년</button>)은 우리민족의 큰 스승으로 황해도 해주에서 태어나, 일찍이 열아홉에 동학군 선봉장으로 나라를 구하는 일에 앞장섰고, 구한말에는 애국계몽운동에 투신하였다.</p>
+        <p>식민지 시기에는 중국으로 망명하여 대한민국 임시정부의 주석으로 조국의 광복을 위해 헌신 분투하였고, 해방 후 신탁통치에 반대 궐기를 하시며 민족분단을 막으려 남북을 오가며 애쓰시다가 <button class="gz" data-i="2">기축년</button> 6월 26일 안두희의 흉탄에 맞아 돌아가셨다.</p>
+        <p>선생인 인천과 특별한 인연을 가졌다. 첫 번째는 치하포 사건으로 인천감옥에 2년여간(<button class="gz" data-i="3">병신년</button> 7월~<button class="gz" data-i="4">무술년</button> 3월) 수감된 것이요. 두 번째는 <button class="gz" data-i="5">신해년</button> 안약(安岳)사건으로 5년간 투옥 기간 중 <button class="gz" data-i="6">갑인년</button> 다시 인천으로 이감되었으며 이 때에는 인천 축항공사 노역에 동원되기도 하였다.</p>
+        <p>두 차례에 걸쳐 인천에서 겪은 수감생활에서 선생은 민중과 고통을 함께하는 불굴의 민족 지도자로 단련되었으니 선생의 깊은 겨레사랑은 인천을 통해 얻은 결실이라 할 수 있다.</p>
+        <p>이에 선생과의 뜻깊은 만남을 기념하고 선생의 완전자주 독립사상을 후세에 전하고자 인천시민의 뜻을 보아 선생의 동상을 세우며, <button class="gz" data-i="7">기축년</button> 선생이 손수 고증하셨던 어머님의 동상을 선생의 유지를 받을어 함께 모셨다.</p>
+      </div>
+      <p class="sig">- 백범 김구선생 모자 약전 중에서 -</p>
+    </div>
+    <div class="foot-strip"></div>
+  </article>
+
+  <p class="hintline">붉은 간지를 누르면 아래에서 연도를 입력할 수 있습니다. 모르겠으면 톱니바퀴를 열어 나머지로 찾아보세요.</p>
+
+  <div class="finish" id="finish">
+    <b>안내판의 간지를 모두 서기 연도로 바꿨습니다.</b>
+    <span id="finishList"></span>
+  </div>
+</div>
+
+<!-- 하단 입력 바 -->
+<div class="askbar" id="askbar">
+  <div class="ask-in">
+    <div class="ask-row">
+      <span class="ask-q" id="askQ"></span>
+      <input class="ybox" id="ansYear" inputmode="numeric" maxlength="4" placeholder="____" aria-label="연도 입력">
+      <span style="font-size:14px">년</span>
+      <button class="primary" id="ansOk">확인</button>
+      <button id="openWheel">톱니바퀴로 찾기</button>
+      <button id="undoOne" class="ghost" style="display:none">되돌리기</button>
+      <button class="ghost" id="askClose" style="margin-left:auto">닫기</button>
+    </div>
+    <div class="ask-msg" id="askMsg"></div>
+  </div>
+</div>
+
+<!-- 톱니바퀴 팝업 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="육십갑자 톱니바퀴">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>육십갑자 톱니바퀴</h2>
+      <span class="count" id="wSub">연도를 바꾸면 두 바퀴가 함께 돕니다</span>
+      <button class="x ghost" id="modalClose" aria-label="닫기">✕ 닫기</button>
+    </div>
+    <div class="sheet-body">
+      <div class="mgrid">
+        <div>
+          <div class="gwrap">
+            <svg id="stage" viewBox="0 0 720 452" role="img" tabindex="0"
+                 aria-label="십간 톱니바퀴와 십이지 톱니바퀴가 맞물린 그림">
+              <g id="gearL">
+                <g class="rot"><path class="gear-body" id="bodyL"></path><circle class="pitch" id="pitchL"></circle><g id="ticksL"></g></g>
+                <g id="labelsL"></g>
+              </g>
+              <g id="gearR">
+                <g class="rot"><path class="gear-body" id="bodyR"></path><circle class="pitch" id="pitchR"></circle><g id="ticksR"></g></g>
+                <g id="labelsR"></g>
+              </g>
+              <g id="window"></g>
+              <g id="hubs"></g>
+              <circle class="hit" id="hitL"></circle>
+              <circle class="hit" id="hitR"></circle>
+            </svg>
+            <div class="gctl">
+              <button id="wPrev">◀ 이전 해</button>
+              <button id="wNext">다음 해 ▶</button>
+              <input type="range" id="wRange" min="1750" max="2050" step="1" aria-label="연도 슬라이더">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="mrow">
+            <input id="wYear" inputmode="numeric" maxlength="4" aria-label="연도">
+            <span class="u">년</span>
+            <span class="res"><span class="g" id="wG">병</span><span class="z" id="wZ">자</span></span>
+          </div>
+          <div class="eq" id="wEqG"></div>
+          <div class="eq" id="wEqZ"></div>
+
+          <div class="target" id="wTarget">
+            <h4>찾는 간지</h4>
+            <div><span class="want" id="wWant">병자년</span> <span class="badge" id="wBadge">지금 이 자리입니다</span></div>
+            <div class="cond" id="wCond"></div>
+            <div class="cands" id="wCands"></div>
+            <div class="putrow">
+              <button class="primary" id="wPut">이 해를 넣기</button>
+              <span class="count" id="wPutNote"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tables">
+        <div class="tscroll">
+          <table class="rem" id="tabGan"><tbody>
+            <tr id="ganH"><th class="lead">십간</th></tr>
+            <tr id="ganV"><td class="lead">나머지</td></tr>
+          </tbody></table>
+        </div>
+        <div class="tscroll">
+          <table class="rem" id="tabJi"><tbody>
+            <tr id="jiH"><th class="lead">십이지</th></tr>
+            <tr id="jiV"><td class="lead">나머지</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== 간지 기본 ===== */
+var GAN=['갑','을','병','정','무','기','경','신','임','계'];
+var JI=['자','축','인','묘','진','사','오','미','신','유','술','해'];
+function mod(a,n){return ((a%n)+n)%n;}
+function ganIdx(y){return mod(y+6,10);}
+function jiIdx(y){return mod(y+8,12);}
+function gzOf(y){return GAN[ganIdx(y)]+JI[jiIdx(y)];}
+function ordOf(y){return mod(y-4,60);}
+function ordOfPair(g,z){for(var k=0;k<60;k++) if(k%10===g&&k%12===z) return k; return -1;}
+function yearsFor(g,z,from,to){
+  var k=ordOfPair(g,z), out=[], y=from+mod(k+4-from,60);
+  for(;y<=to;y+=60) out.push(y);
+  return out;
+}
+
+/* ===== 안내판 간지 ===== */
+var TOKENS=[
+ {gz:'병자', year:1876, hint:'김구 선생이 태어난 해입니다. 일본과 강화도 조약을 맺은 해이기도 합니다.'},
+ {gz:'기축', year:1949, hint:'선생이 서거한 해입니다. 대한민국 정부가 수립된 이듬해입니다.'},
+ {gz:'기축', year:1949, hint:'선생이 안두희의 총에 맞아 돌아가신 해입니다.'},
+ {gz:'병신', year:1896, hint:'치하포 사건으로 인천감옥에 갇힌 해입니다. 아관파천이 있던 해이기도 합니다.'},
+ {gz:'무술', year:1898, hint:'인천감옥을 탈옥한 해입니다. 병신년에서 두 해 뒤입니다.'},
+ {gz:'신해', year:1911, hint:'안악 사건으로 붙잡힌 해입니다. 한일병합 이듬해입니다.'},
+ {gz:'갑인', year:1914, hint:'인천감옥으로 다시 이감된 해입니다. 제1차 세계대전이 일어난 해입니다.'},
+ {gz:'기축', year:1949, hint:'어머님 동상을 함께 모신 해로, 선생이 서거한 해와 같습니다.'}
+];
+TOKENS.forEach(function(t){
+  t.g=GAN.indexOf(t.gz.charAt(0)); t.z=JI.indexOf(t.gz.charAt(1)); t.done=false;
+});
+
+var $=function(id){return document.getElementById(id);};
+var chips=[].slice.call(document.querySelectorAll('.gz'));
+var cur=-1;
+
+/* ===== 톱니바퀴 ===== */
+var CY=222, CX1=176, CX2=506, R1=150, R2=180, TH=11, CLR=13, LR1=102, LR2=130;
+var SVGNS='http://www.w3.org/2000/svg';
+var MINY=1, MAXY=2999;
+var wYear=1876, nDisp=1876, nTarget=1876, raf=0, dragging=null;
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function P(cx,cy,r,deg){var a=deg*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)];}
+function gearPath(cx,cy,N,rTip,rRoot,phase,frac){
+  var A=360/N, h=A*frac/2, d=[], p=P(cx,cy,rRoot,phase-h), i, c;
+  d.push('M'+p[0].toFixed(2)+','+p[1].toFixed(2));
+  for(i=0;i<N;i++){
+    c=i*A+phase;
+    p=P(cx,cy,rTip,c-h);    d.push('L'+p[0].toFixed(2)+','+p[1].toFixed(2));
+    p=P(cx,cy,rTip,c+h);    d.push('A'+rTip+','+rTip+' 0 0 1 '+p[0].toFixed(2)+','+p[1].toFixed(2));
+    p=P(cx,cy,rRoot,c+h);   d.push('L'+p[0].toFixed(2)+','+p[1].toFixed(2));
+    p=P(cx,cy,rRoot,c+A-h); d.push('A'+rRoot+','+rRoot+' 0 0 1 '+p[0].toFixed(2)+','+p[1].toFixed(2));
+  }
+  return d.join('')+'Z';
+}
+function el(tag,attrs){var e=document.createElementNS(SVGNS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+(function buildGears(){
+  $('bodyL').setAttribute('d',gearPath(CX1,CY,10,R1+TH,R1-CLR,0,0.42));
+  $('bodyR').setAttribute('d',gearPath(CX2,CY,12,R2+TH,R2-CLR,15,0.42));
+  var pl=$('pitchL'); pl.setAttribute('cx',CX1); pl.setAttribute('cy',CY); pl.setAttribute('r',R1);
+  var pr=$('pitchR'); pr.setAttribute('cx',CX2); pr.setAttribute('cy',CY); pr.setAttribute('r',R2);
+  var i,a,p1,p2,g;
+  g=$('ticksL');
+  for(i=0;i<10;i++){a=i*36; p1=P(CX1,CY,LR1+20,a); p2=P(CX1,CY,LR1+28,a);
+    g.appendChild(el('line',{'class':'tick',x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1]}));}
+  g=$('ticksR');
+  for(i=0;i<12;i++){a=180-i*30; p1=P(CX2,CY,LR2+20,a); p2=P(CX2,CY,LR2+28,a);
+    g.appendChild(el('line',{'class':'tick',x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1]}));}
+
+  var w=$('window'), MX=CX1+R1, br=[[-96,-40],[96,-40],[-96,50],[96,50]], k;
+  for(k=0;k<4;k++){
+    var dx=br[k][0]>0?-1:1, dy=br[k][1]>0?-1:1, x=MX+br[k][0], y=CY+br[k][1];
+    w.appendChild(el('path',{'class':'bracket',d:'M'+(x+16*dx)+','+y+'H'+x+'V'+(y+13*dy)}));
+  }
+  w.appendChild(el('line',{'class':'meshline',x1:MX,y1:CY-16,x2:MX,y2:CY+16}));
+
+  var h=$('hubs');
+  [[CX1,'십간','÷ 10'],[CX2,'십이지','÷ 12']].forEach(function(o){
+    h.appendChild(el('circle',{'class':'hub',cx:o[0],cy:CY,r:44}));
+    var t1=el('text',{'class':'hubtxt',x:o[0],y:CY-2}); t1.textContent=o[1]; h.appendChild(t1);
+    var t2=el('text',{'class':'hubnum',x:o[0],y:CY+15}); t2.textContent=o[2]; h.appendChild(t2);
+  });
+  function labels(host,n,names){
+    var wrap=$(host);
+    for(var j=0;j<n;j++){
+      var gg=el('g',{}), t=el('text',{'class':'lbl',y:0,dy:'0.34em'}), u=el('text',{'class':'num',y:20});
+      t.textContent=names[j][0]; u.textContent=names[j][1];
+      gg.appendChild(t); gg.appendChild(u); wrap.appendChild(gg);
+    }
+  }
+  var nl=[],nr=[];
+  for(i=0;i<10;i++) nl.push([GAN[mod(i+6,10)], i]);
+  for(i=0;i<12;i++) nr.push([JI[mod(i+8,12)], i]);
+  labels('labelsL',10,nl); labels('labelsR',12,nr);
+  var hl=$('hitL'); hl.setAttribute('cx',CX1); hl.setAttribute('cy',CY); hl.setAttribute('r',R1+TH);
+  var hr=$('hitR'); hr.setAttribute('cx',CX2); hr.setAttribute('cy',CY); hr.setAttribute('r',R2+TH);
+})();
+
+var rotL=document.querySelector('#gearL .rot'), rotR=document.querySelector('#gearR .rot');
+var labL=$('labelsL').children, labR=$('labelsR').children;
+function setLabel(g,on){
+  g.firstChild.setAttribute('class', on?'lbl cur':'lbl');
+  var u=g.lastChild;
+  u.setAttribute('class', on?'num big':'num');
+  u.setAttribute('y', on?38:20);
+}
+function drawGears(n){
+  var r1=-36*n, r2=30*n, i, a, p;
+  rotL.setAttribute('transform','rotate('+r1.toFixed(3)+','+CX1+','+CY+')');
+  rotR.setAttribute('transform','rotate('+r2.toFixed(3)+','+CX2+','+CY+')');
+  var cg=mod(Math.round(n),10), cz=mod(Math.round(n),12);
+  for(i=0;i<10;i++){
+    a=i*36+r1; p=P(CX1,CY,LR1,a);
+    labL[i].setAttribute('transform','translate('+p[0].toFixed(2)+','+p[1].toFixed(2)+')');
+    setLabel(labL[i], i===cg);
+  }
+  for(i=0;i<12;i++){
+    a=180-i*30+r2; p=P(CX2,CY,LR2,a);
+    labR[i].setAttribute('transform','translate('+p[0].toFixed(2)+','+p[1].toFixed(2)+')');
+    setLabel(labR[i], i===cz);
+  }
+}
+
+/* 나머지 표 */
+(function tables(){
+  var i,th,td;
+  for(i=0;i<10;i++){
+    th=document.createElement('th'); th.textContent=GAN[i]; th.id='gh'+i; $('ganH').appendChild(th);
+    td=document.createElement('td'); td.textContent=mod(i+4,10); td.id='gv'+i; $('ganV').appendChild(td);
+  }
+  for(i=0;i<12;i++){
+    th=document.createElement('th'); th.textContent=JI[i]; th.id='jh'+i; $('jiH').appendChild(th);
+    td=document.createElement('td'); td.textContent=mod(i+4,12); td.id='jv'+i; $('jiV').appendChild(td);
+  }
+})();
+
+var OH=[['--mok'],['--hwa'],['--to'],['--geum'],['--su']];
+function renderWheel(){
+  var g=ganIdx(wYear), z=jiIdx(wYear);
+  document.documentElement.style.setProperty('--accent','var('+OH[Math.floor(g/2)][0]+')');
+  if(document.activeElement!==$('wYear')) $('wYear').value=wYear;
+  $('wG').textContent=GAN[g]; $('wZ').textContent=JI[z];
+  $('wEqG').innerHTML=wYear+' ÷ 10 = '+Math.floor(wYear/10)+' … <span class="r">'+mod(wYear,10)+'</span> → 십간 '+GAN[g];
+  $('wEqZ').innerHTML=wYear+' ÷ 12 = '+Math.floor(wYear/12)+' … <span class="r">'+mod(wYear,12)+'</span> → 십이지 '+JI[z];
+  var i;
+  for(i=0;i<10;i++){ $('gh'+i).className=(i===g?'on':''); $('gv'+i).className=(i===g?'on':''); }
+  for(i=0;i<12;i++){ $('jh'+i).className=(i===z?'on':''); $('jv'+i).className=(i===z?'on':''); }
+  var r=$('wRange'), lo=Math.min(1750,wYear), hi=Math.max(2050,wYear);
+  r.min=lo; r.max=hi; r.value=wYear;
+
+  var t=(cur>=0)?TOKENS[cur]:null, box=$('wTarget');
+  if(!t){ box.style.display='none'; }
+  else{
+    box.style.display='';
+    $('wWant').textContent=t.gz+'년';
+    $('wCond').innerHTML=
+      t.gz.charAt(0)+' → 10으로 나눈 나머지 <b>'+mod(t.g+4,10)+'</b> &nbsp;·&nbsp; '+
+      t.gz.charAt(1)+' → 12로 나눈 나머지 <b>'+mod(t.z+4,12)+'</b><br>두 조건을 모두 만족하는 해';
+    var list=yearsFor(t.g,t.z,1700,2040), c=$('wCands'); c.innerHTML='';
+    list.forEach(function(y){
+      var b=document.createElement('button'); b.type='button'; b.textContent=y;
+      if(y===wYear) b.className='hit';
+      b.addEventListener('click',function(){setWheel(y);});
+      c.appendChild(b);
+    });
+    var match=(ganIdx(wYear)===t.g&&jiIdx(wYear)===t.z);
+    $('wBadge').className='badge'+(match?' on':'');
+    $('wPut').disabled=false;
+    $('wPutNote').textContent=match?'':'※ 지금 자리는 '+gzOf(wYear)+'년입니다';
+  }
+}
+function setWheel(y,noAnim){
+  y=Math.min(MAXY,Math.max(MINY,Math.round(y)));
+  wYear=y; nTarget=y;
+  if(reduce||noAnim){ nDisp=y; drawGears(nDisp); }
+  else{ var d=mod(nTarget-nDisp,60); if(d>30)d-=60; nDisp=nTarget-d; startLoop(); }
+  renderWheel();
+}
+function startLoop(){ if(!raf) raf=requestAnimationFrame(loop); }
+function loop(){
+  raf=0;
+  var d=nTarget-nDisp;
+  if(Math.abs(d)<0.0015){ nDisp=nTarget; drawGears(nDisp); }
+  else { nDisp+=d*0.17; drawGears(nDisp); raf=requestAnimationFrame(loop); }
+}
+
+/* 팝업 열고 닫기 */
+function openModal(){
+  $('modal').classList.add('on');
+  var t=(cur>=0)?TOKENS[cur]:null;
+  $('wSub').textContent=t?('본문의 '+t.gz+'년을 찾는 중'):'연도를 바꾸면 두 바퀴가 함께 돕니다';
+  renderWheel(); drawGears(nDisp);
+  setTimeout(function(){$('stage').focus();},30);
+}
+function closeModal(){ $('modal').classList.remove('on'); }
+$('openWheelTop').addEventListener('click',function(){openModal();});
+$('openWheel').addEventListener('click',function(){ openModal(); });
+$('modalClose').addEventListener('click',closeModal);
+$('modal').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&$('modal').classList.contains('on')) closeModal();
+  if(!$('modal').classList.contains('on')) return;
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowLeft'){setWheel(wYear-1); e.preventDefault();}
+  if(e.key==='ArrowRight'){setWheel(wYear+1); e.preventDefault();}
+});
+$('wPrev').addEventListener('click',function(){setWheel(wYear-1);});
+$('wNext').addEventListener('click',function(){setWheel(wYear+1);});
+$('wRange').addEventListener('input',function(){setWheel(+this.value);});
+$('wYear').addEventListener('input',function(){
+  var v=this.value.replace(/[^0-9]/g,''); this.value=v; if(v!=='') setWheel(+v);
+});
+$('wYear').addEventListener('blur',function(){this.value=wYear;});
+$('wPut').addEventListener('click',function(){
+  $('ansYear').value=wYear; closeModal();
+  $('askMsg').className='ask-msg'; $('askMsg').textContent='톱니바퀴에서 '+wYear+'년을 가져왔습니다. 확인을 눌러 보세요.';
+  $('ansYear').focus();
+});
+
+/* 바퀴 끌기 */
+var svg=$('stage');
+function svgPt(evt){ var pt=svg.createSVGPoint(); pt.x=evt.clientX; pt.y=evt.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function angleAt(p,cx){return Math.atan2(p.y-CY,p.x-cx)*180/Math.PI;}
+['L','R'].forEach(function(wh){
+  var h=$('hit'+wh), cx=(wh==='L')?CX1:CX2;
+  h.addEventListener('pointerdown',function(e){
+    dragging={w:wh,cx:cx,last:angleAt(svgPt(e),cx),n:nDisp};
+    e.target.setPointerCapture(e.pointerId); e.target.classList.add('dragging'); e.preventDefault();
+  });
+  h.addEventListener('pointermove',function(e){
+    if(!dragging) return;
+    var a=angleAt(svgPt(e),dragging.cx), d=a-dragging.last;
+    while(d>180)d-=360; while(d<-180)d+=360;
+    dragging.last=a;
+    dragging.n += dragging.w==='L' ? -d/36 : d/30;
+    dragging.n=Math.min(MAXY,Math.max(MINY,dragging.n));
+    nDisp=dragging.n; nTarget=dragging.n; drawGears(nDisp);
+    var y=Math.round(nDisp);
+    if(y!==wYear){ wYear=y; renderWheel(); }
+  });
+  function end(e){ if(!dragging) return;
+    if(e&&e.target.classList) e.target.classList.remove('dragging');
+    dragging=null; setWheel(wYear); }
+  h.addEventListener('pointerup',end); h.addEventListener('pointercancel',end);
+});
+
+/* ===== 안내판 상호작용 ===== */
+function openAsk(i){
+  cur=i;
+  var t=TOKENS[i];
+  chips.forEach(function(c,k){ c.classList.toggle('active', k===i && !TOKENS[k].done); });
+  $('askbar').classList.add('on');
+  var q=$('askQ'), msg=$('askMsg');
+  if(t.done){
+    q.className='ask-q solved';
+    q.innerHTML='<b>'+t.year+'년</b> = '+t.gz+'년';
+    $('ansYear').value=t.year; $('undoOne').style.display='';
+    msg.className='ask-msg ok'; msg.textContent='이미 바꾼 곳입니다. 되돌리면 다시 풀 수 있습니다.';
+  }else{
+    q.className='ask-q';
+    q.innerHTML='<b>'+t.gz+'년</b>은 몇 년일까요?';
+    $('ansYear').value=''; $('undoOne').style.display='none';
+    msg.className='ask-msg'; msg.textContent='힌트 · '+t.hint;
+    setTimeout(function(){$('ansYear').focus();},30);
+  }
+  if(t.done) setWheel(t.year,true);
+  else if(ganIdx(wYear)===t.g&&jiIdx(wYear)===t.z) setWheel(1900,true);
+}
+function closeAsk(){
+  cur=-1; $('askbar').classList.remove('on');
+  chips.forEach(function(c){c.classList.remove('active');});
+}
+chips.forEach(function(c){
+  c.addEventListener('click',function(){ openAsk(+this.dataset.i); });
+});
+$('askClose').addEventListener('click',closeAsk);
+
+function paint(i){
+  var t=TOKENS[i], c=chips[i];
+  if(t.done){ c.textContent=t.year+'년'; c.className='gz done'; c.title=t.gz+'년'; }
+  else{ c.textContent=t.gz+'년'; c.className='gz'; c.title='누르면 연도를 넣을 수 있습니다'; }
+}
+function updateCount(){
+  var n=TOKENS.filter(function(t){return t.done;}).length;
+  $('cDone').textContent=n;
+  var f=$('finish');
+  f.className='finish'+(n===TOKENS.length?' on':'');
+  if(n===TOKENS.length){
+    var seen={}, parts=[];
+    TOKENS.forEach(function(t){ if(!seen[t.gz]){ seen[t.gz]=1; parts.push(t.gz+'년 = '+t.year+'년'); } });
+    $('finishList').textContent=' ' + parts.join(' · ');
+  }
+}
+function submit(){
+  if(cur<0) return;
+  var t=TOKENS[cur], msg=$('askMsg'), v=$('ansYear').value.replace(/[^0-9]/g,'');
+  if(v.length!==4){ msg.className='ask-msg no'; msg.textContent='네 자리 숫자로 넣어 주세요.'; return; }
+  var y=+v;
+  if(y===t.year){
+    t.done=true; paint(cur); updateCount();
+    msg.className='ask-msg ok';
+    msg.innerHTML='맞았습니다. <b>'+t.gz+'년 = '+y+'년</b> · '+t.hint;
+    $('askQ').className='ask-q solved'; $('askQ').innerHTML='<b>'+y+'년</b> = '+t.gz+'년';
+    $('undoOne').style.display='';
+    chips[cur].classList.remove('active');
+    return;
+  }
+  msg.className='ask-msg no';
+  if(ganIdx(y)===t.g&&jiIdx(y)===t.z){
+    msg.innerHTML='간지는 맞습니다. 다만 '+t.gz+'년은 60년마다 돌아옵니다 — <b>'+
+      yearsFor(t.g,t.z,1700,2040).join(' · ')+'</b> 중 어느 해일까요? 힌트 · '+t.hint;
+  }else{
+    msg.innerHTML='<b>'+y+'년은 '+gzOf(y)+'년</b>입니다. 찾는 간지는 '+t.gz+'년이에요. 힌트 · '+t.hint;
+  }
+}
+$('ansYear').addEventListener('input',function(){ this.value=this.value.replace(/[^0-9]/g,''); });
+$('ansOk').addEventListener('click',submit);
+$('ansYear').addEventListener('keydown',function(e){ if(e.key==='Enter') submit(); });
+$('undoOne').addEventListener('click',function(){
+  if(cur<0) return;
+  TOKENS[cur].done=false; paint(cur); updateCount(); openAsk(cur);
+});
+$('resetAll').addEventListener('click',function(){
+  TOKENS.forEach(function(t,i){ t.done=false; paint(i); });
+  updateCount(); closeAsk();
+});
+
+/* 시작 */
+TOKENS.forEach(function(t,i){paint(i);});
+updateCount();
+$('cAll').textContent=TOKENS.length;
+setWheel(1876,true);
+})();
+</script>
+</body>
+</html>

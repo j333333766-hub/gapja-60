@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>육십갑자 계산하기</title>
+<meta name="description" content="나머지로 연도와 육십갑자를 서로 바꾸는 수학 활동">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15181D;--dim:#5F6671;--line:#DEDAD1;--inset:#F7F6F2;--navy:#1B4E8C;--red:#B5382A;--ok:#15644E;
+--serif:'Gowun Batang','Nanum Myeongjo','Malgun Gothic',serif;--sans:'IBM Plex Sans KR','Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.65 var(--sans);word-break:keep-all}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 70px}
+h1{font:700 30px/1.3 var(--serif);margin:0 0 6px}
+h2{font:700 21px/1.4 var(--serif);margin:0 0 6px}
+p{margin:0 0 12px}.dim{color:var(--dim)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+nav a{padding:9px 14px;border:1px solid var(--line);border-radius:4px;color:var(--navy);text-decoration:none;background:#fff}
+nav a:hover{border-color:var(--navy)}
+section{border-top:1px solid var(--line);padding:28px 0 10px;margin-top:22px}
+button,input{font:inherit;color:inherit}
+button{min-height:42px;padding:6px 14px;background:var(--inset);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+button:hover{border-color:var(--navy)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+input{width:120px;min-height:46px;padding:4px 10px;font-size:22px;border:1px solid #A9A498;border-radius:4px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.res{font:700 34px/1.3 var(--serif);margin:14px 0 4px}.res small{font-size:18px;font-weight:400;color:var(--dim)}
+.eq{font-size:18px;margin:4px 0;font-variant-numeric:tabular-nums}.eq b,.cand .hit{color:var(--red)}
+.keys{display:grid;gap:6px;margin:6px 0 16px}
+.k10{grid-template-columns:repeat(10,1fr)}.k12{grid-template-columns:repeat(12,1fr)}
+.key{padding:6px 2px;text-align:center;line-height:1.35}
+.key b{display:block;font:700 20px var(--serif)}.key span{display:block;font-size:12px;color:var(--dim)}
+.key.on{background:var(--navy);border-color:var(--navy);color:#fff}.key.on span{color:#fff}
+.lab{font-weight:600}
+table{border-collapse:collapse;width:100%;max-width:560px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{background:var(--inset);font-weight:500}
+.cand .hit{font-weight:600;background:#FBEDEA}
+.years{display:flex;flex-wrap:wrap;gap:6px}.years span{padding:3px 11px;border:1px solid var(--line);border-radius:4px;font-variant-numeric:tabular-nums}
+.q{font-size:20px;font-weight:500}.msg{min-height:54px;margin-top:10px}.good{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
+@media(max-width:620px){.k10{grid-template-columns:repeat(5,1fr)}.k12{grid-template-columns:repeat(6,1fr)}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>육십갑자 계산하기</h1>
+<p class="dim">연도를 10과 12로 나눈 나머지만 알면 그해의 이름을 알 수 있습니다.</p>
+<nav>
+<a href="#y2g">연도 → 간지</a><a href="#g2y">간지 → 연도</a><a href="#quiz">역사 퀴즈</a>
+<a href="gear.html">톱니바퀴 돌려 보기</a><a href="baekbeom.html">백범광장 안내판 풀기</a>
+</nav>
+
+<section id="y2g">
+<h2>연도를 간지로</h2>
+<p>10으로 나눈 나머지가 십간을, 12로 나눈 나머지가 십이지를 정합니다.</p>
+<div class="row"><button id="dn" aria-label="이전 해">◀</button><input id="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년</span><button id="up" aria-label="다음 해">▶</button></div>
+<div id="out1" aria-live="polite"></div>
+</section>
+
+<section id="g2y">
+<h2>간지를 연도로</h2>
+<p>십간과 십이지를 하나씩 고르세요. 두 나머지를 함께 만족하는 수를 찾으면 그 수에 60을 더할 때마다 같은 간지가 돌아옵니다.</p>
+<div class="lab">십간 <span class="dim">(아래 수는 10으로 나눈 나머지)</span></div><div class="keys k10" id="kg"></div>
+<div class="lab">십이지 <span class="dim">(아래 수는 12로 나눈 나머지)</span></div><div class="keys k12" id="kz"></div>
+<div id="out2" aria-live="polite"></div>
+</section>
+
+<section id="quiz">
+<h2>역사 퀴즈</h2>
+<p>사건이 일어난 해의 간지를 나머지로 구해 보세요.</p>
+<p class="q" id="qq"></p>
+<div class="row" id="qa"></div>
+<div class="msg" id="qm" aria-live="polite"></div>
+<div class="row"><button class="pri" id="qn">다음 문제</button><span class="dim" id="qs"></span></div>
+</section>
+
+<section>
+<h2>왜 60년마다 돌아올까요?</h2>
+<p>십간은 10년, 십이지는 12년마다 되풀이됩니다. 둘이 처음으로 함께 제자리에 오는 때는 10과 12의 최소공배수인 60년 뒤입니다.</p>
+<p>10과 12가 모두 짝수라서, 한 연도를 나눈 두 나머지는 둘 다 짝수이거나 둘 다 홀수입니다. 그래서 120가지 짝 가운데 60가지만 실제로 쓰입니다.</p>
+<p class="dim">간지의 해는 전통적으로 음력 설에 바뀝니다. 양력 1~2월 초의 날짜는 앞 해의 간지에 들 수 있으며, 이 페이지는 연도만으로 계산합니다.</p>
+</section>
+</div>
+<script>
+const G=[...'갑을병정무기경신임계'],GH=[...'甲乙丙丁戊己庚辛壬癸'],Z=[...'자축인묘진사오미신유술해'],ZH=[...'子丑寅卯辰巳午未申酉戌亥'],
+A=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'],C=['푸른','붉은','노란','흰','검은'];
+const EV=[[1392,'조선 건국'],[1398,'제1차 왕자의 난'],[1446,'훈민정음 반포'],[1592,'임진왜란'],[1597,'정유재란'],[1623,'인조반정'],[1636,'병자호란'],[1791,'진산 사건'],[1801,'신유박해'],[1811,'홍경래의 난'],[1866,'병인박해'],[1871,'신미양요'],[1876,'강화도 조약'],[1882,'임오군란'],[1884,'갑신정변'],[1894,'동학농민운동'],[1895,'을미사변'],[1896,'아관파천'],[1905,'을사늑약'],[1910,'경술국치']];
+const $=i=>document.getElementById(i),gi=y=>(y+6)%10,zi=y=>(y+8)%12,nm=y=>G[gi(y)]+Z[zi(y)];
+let y=new Date().getFullYear(),g=8,z=4;
+function calc(){
+  if(!(y>=1&&y<=9999)){$('out1').innerHTML='<p class="bad">1부터 9999까지의 연도를 입력하세요.</p>';return}
+  const a=gi(y),b=zi(y);
+  $('out1').innerHTML=`<div class="eq">${y} ÷ 10 = ${Math.floor(y/10)} … <b>${y%10}</b> → 십간 ${G[a]}(${GH[a]})</div>
+  <div class="eq">${y} ÷ 12 = ${Math.floor(y/12)} … <b>${y%12}</b> → 십이지 ${Z[b]}(${ZH[b]})</div>
+  <div class="res">${nm(y)}년 <small>${GH[a]+ZH[b]}, ${C[a>>1]} ${A[b]}의 해</small></div>`}
+function setY(v){y=v;$('yr').value=v;calc()}
+$('yr').oninput=e=>{y=/^\d+$/.test(e.target.value)?+e.target.value:NaN;calc()};
+$('dn').onclick=()=>setY(Math.max(1,(y||2)-1));$('up').onclick=()=>setY(Math.min(9999,(y||0)+1));
+function keys(id,N,H,n,set){N.forEach((t,i)=>{const b=document.createElement('button');b.className='key';b.innerHTML=`<b>${t}</b><span>${H[i]}${n==12?' '+A[i]:''}</span><span>${(i+4)%n}</span>`;b.onclick=()=>{set(i);inv()};$(id).append(b)})}
+keys('kg',G,GH,10,i=>g=i);keys('kz',Z,ZH,12,i=>z=i);
+function inv(){
+  [['kg',g],['kz',z]].forEach(([id,s])=>[...$(id).children].forEach((b,i)=>{b.classList.toggle('on',i==s);b.setAttribute('aria-pressed',i==s)}));
+  const r=(g+4)%10,s=(z+4)%12,c=[0,1,2,3,4,5].map(i=>r+10*i),hit=c.find(v=>v%12==s);
+  const row=(h,f)=>`<tr><th>${h}</th>${c.map(v=>`<td class="${v==hit?'hit':''}">${f(v)}</td>`).join('')}</tr>`;
+  let t=`<p>10으로 나눈 나머지가 <b>${r}</b>인 수 가운데 12로 나눈 나머지가 <b>${s}</b>인 수를 찾습니다.</p>
+  <table class="cand">${row('수',v=>v)}${row('÷12 나머지',v=>v%12)}</table>`;
+  if(hit===undefined)t+=`<div class="res">${G[g]+Z[z]}년은 없습니다</div><p>나머지 ${r}과(와) ${s}의 홀짝이 서로 달라 두 조건을 함께 만족하는 수가 없습니다.</p>`;
+  else{const L=[];for(let v=hit;v<=2100;v+=60)if(v>=1000)L.push(v);
+    t+=`<div class="res">${G[g]+Z[z]}년 <small>${GH[g]+ZH[z]}</small></div><p>${hit}에 60을 계속 더한 해입니다. (1000~2100년)</p><div class="years">${L.map(v=>`<span>${v}</span>`).join('')}</div>`}
+  $('out2').innerHTML=t}
+let deck=[],ok=0,done=0,cur;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function next(){
+  if(!deck.length)deck=shuf([...EV]);cur=deck.pop();const[Y,n]=cur,a=nm(Y);
+  // 이름에 간지가 든 사건은 간지를 가려서 묻는다
+  $('qq').textContent=`${Y}년, ${n.replace(a,'○○')}`;$('qm').innerHTML='';
+  const o=shuf([a,nm(Y+10),nm(Y+12),nm(Y+2)]);$('qa').innerHTML='';
+  o.forEach(t=>{const b=document.createElement('button');b.textContent=t+'년';b.onclick=()=>{
+    [...$('qa').children].forEach(x=>x.disabled=true);done++;const yes=t==a;if(yes)ok++;
+    $('qm').innerHTML=`<span class="${yes?'good':'bad'}">${yes?'맞았습니다.':'다시 확인해 보세요.'}</span> ${Y}를 10으로 나눈 나머지는 ${Y%10}(${G[gi(Y)]}), 12로 나눈 나머지는 ${Y%12}(${Z[zi(Y)]})이므로 <b>${a}년</b>입니다. (${n})`;
+    $('qs').textContent=`${done}문제 중 ${ok}문제 맞힘`};$('qa').append(b)})}
+$('qn').onclick=next;setY(y);inv();next();
+</script>
+</body></html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>육십갑자 톱니바퀴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --card:#FFFFFF; --inset:#F7F6F2; --line:#E4E1DA; --line2:#EFEDE7;
+  --ink:#15181D; --dim:#6F7681; --dim2:#8B9199;
+  --bone:#7C7563;
+  --mok:#17708C; --hwa:#BF3B2B; --to:#8F6712; --geum:#6E757E; --su:#262A30;
+  --accent:var(--to);
+  --serif:'Gowun Batang','Nanum Myeongjo','Apple SD Gothic Neo','Malgun Gothic',serif;
+  --sans:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+  --mono:'IBM Plex Mono','Menlo',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--ink); font-family:var(--sans); font-weight:300;
+  -webkit-font-smoothing:antialiased; line-height:1.6}
+.wrap{max-width:1060px; margin:0 auto; padding:22px 20px 60px}
+
+/* ---------- 머리글 ---------- */
+.top{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:18px}
+.top h1{font-family:var(--serif); font-weight:700; font-size:19px; margin:0; letter-spacing:.02em}
+.top .cn{font-family:var(--serif); font-size:14px; color:var(--accent); letter-spacing:.28em; transition:color .5s}
+.top .hint{margin-left:auto; font-size:12.5px; color:var(--dim2)}
+
+/* ---------- 무대 ---------- */
+.stage{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:18px; align-items:stretch}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:4px;
+  box-shadow:0 1px 3px rgba(30,28,22,.045)}
+.gearbox{padding:6px 6px 0}
+svg#stage{display:block; width:100%; height:auto; touch-action:none; user-select:none}
+svg#stage:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.gear-body{fill:#FBFAF6; stroke-width:2.2; transition:stroke .5s ease}
+#gearL .gear-body{stroke:var(--accent)}
+#gearR .gear-body{stroke:var(--bone)}
+.pitch{fill:none; stroke:#DFDCD4; stroke-width:1; stroke-dasharray:2 7}
+.tick{stroke:#D3CFC6; stroke-width:1.4}
+.lbl{font-family:var(--serif); font-size:25px; fill:#767C86; text-anchor:middle; transition:fill .3s}
+.num{font-family:var(--mono); font-size:12px; fill:#858B94; text-anchor:middle; transition:fill .3s}
+.num.big{font-size:26px; font-weight:600}
+#gearL .lbl.cur{fill:var(--accent); font-weight:700; font-size:30px}
+#gearR .lbl.cur{fill:var(--ink); font-weight:700; font-size:30px}
+.lbl.cur+.num{fill:var(--ink)}
+.hub{fill:var(--card); stroke:var(--line); stroke-width:1}
+.hubtxt{font-family:var(--sans); font-size:13px; fill:var(--dim); text-anchor:middle; font-weight:400}
+.hubnum{font-family:var(--mono); font-size:11px; fill:var(--dim2); text-anchor:middle}
+.bracket{fill:none; stroke:var(--accent); stroke-width:1.6; transition:stroke .5s ease}
+.meshline{stroke:var(--accent); stroke-width:1; opacity:.45; transition:stroke .5s ease}
+.hit{fill:transparent; cursor:grab}
+.hit.dragging{cursor:grabbing}
+
+/* ---------- 조작 ---------- */
+button{font-family:var(--sans); font-size:13px; font-weight:400; color:var(--ink);
+  background:var(--inset); border:1px solid var(--line); border-radius:3px; padding:7px 12px; cursor:pointer;
+  transition:border-color .2s, background .2s, color .2s}
+button:hover{border-color:var(--accent); background:#fff}
+button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.controls{display:flex; align-items:center; gap:8px; padding:12px 14px; border-top:1px solid var(--line2); flex-wrap:wrap}
+.slider{flex:1; min-width:150px; display:flex; align-items:center; gap:9px}
+input[type=range]{flex:1; -webkit-appearance:none; appearance:none; height:22px; background:transparent; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px; background:#DEDBD3}
+input[type=range]::-moz-range-track{height:2px; background:#DEDBD3}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:14px; height:14px; border-radius:50%;
+  background:var(--accent); margin-top:-6px; transition:background .5s}
+input[type=range]::-moz-range-thumb{width:14px; height:14px; border:0; border-radius:50%; background:var(--accent)}
+.edge{font-family:var(--mono); font-size:10.5px; color:var(--dim2)}
+
+/* ---------- 결과 ---------- */
+.readout{padding:20px 20px 22px; display:flex; flex-direction:column}
+.core{flex:1; display:flex; flex-direction:column; justify-content:center; padding:10px 0}
+.yearline{display:flex; align-items:baseline; gap:7px; border-bottom:1px solid var(--line2); padding-bottom:12px}
+input#year{font-family:var(--mono); font-weight:600; font-size:30px; width:4.6ch; background:transparent;
+  border:0; border-bottom:1px dashed var(--dim2); color:var(--ink); padding:0 0 2px; text-align:center}
+input#year:focus{outline:none; border-bottom-color:var(--accent)}
+.yearline .unit{font-family:var(--serif); font-size:18px; color:var(--dim)}
+.hanja{margin-left:auto; font-family:var(--serif); font-size:24px; color:var(--dim); letter-spacing:.08em}
+.big{font-family:var(--serif); font-weight:700; font-size:clamp(44px,8.5vw,62px); line-height:1.05; margin:0 0 2px;
+  letter-spacing:.02em}
+.big .g{color:var(--accent); transition:color .5s ease}
+.big .z{color:var(--bone)}
+.big .y{color:var(--dim2); font-size:.5em}
+.nick{font-size:16px; color:var(--ink)}
+.nick .c{color:var(--accent); transition:color .5s ease}
+.nick .e{font-size:19px; margin-right:2px}
+.evt{margin-top:0; padding-top:12px; border-top:1px solid var(--line2); font-size:12.5px; color:var(--dim)}
+.evt.hide{display:none}
+.evt strong{font-weight:500; color:var(--ink)}
+
+/* ---------- 탭 ---------- */
+.tabs{display:flex; gap:6px; margin-top:18px; flex-wrap:wrap}
+.tab{background:transparent; border-color:transparent; color:var(--dim); padding:8px 13px}
+.tab:hover{color:var(--ink); background:var(--inset); border-color:var(--line)}
+.tab.on{color:var(--ink); border-color:var(--accent); background:#fff}
+.tab .sign{font-family:var(--mono); font-size:10px; color:var(--dim2); margin-right:7px}
+.tab.on .sign{color:var(--accent)}
+#drawer{display:none; margin-top:12px; padding:22px; background:var(--card);
+  border:1px solid var(--line); border-radius:4px; box-shadow:0 1px 3px rgba(30,28,22,.045)}
+#drawer.open{display:block}
+.pane{display:none}
+.pane.on{display:block; animation:rise .34s ease both}
+@keyframes rise{from{opacity:0; transform:translateY(-5px)}}
+.paneNote{font-size:12.5px; color:var(--dim); margin:0 0 16px}
+
+/* 나눗셈 */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:26px}
+.grid2 h3{margin:0 0 10px; font-size:11.5px; font-weight:500; letter-spacing:.16em; color:var(--dim);
+  font-family:var(--mono)}
+.eq{font-family:var(--mono); font-size:clamp(14px,2.3vw,17px); color:var(--dim); white-space:nowrap}
+.eq .r{color:var(--ink); font-weight:600}
+.eq .a{color:var(--accent); font-weight:600; transition:color .5s}
+.eq .b{color:var(--bone); font-weight:600}
+.strip{display:grid; gap:3px; margin-top:13px}
+#stemStrip{grid-template-columns:repeat(10,1fr)}
+#branchStrip{grid-template-columns:repeat(12,1fr)}
+.cellmini{min-width:0; text-align:center; padding:5px 1px; background:var(--inset);
+  border:1px solid transparent; border-radius:2px}
+.cellmini .k{font-family:var(--serif); font-size:15px; color:var(--dim)}
+.cellmini .v{font-family:var(--mono); font-size:10px; color:var(--dim2); display:block}
+.cellmini.on{background:#fff}
+.cellmini.on .k,.cellmini.on .v{color:var(--ink)}
+#stemStrip .cellmini.on{border-color:var(--accent)}
+#branchStrip .cellmini.on{border-color:var(--bone)}
+.foot{margin-top:20px; padding-top:16px; border-top:1px solid var(--line2); font-size:13px; color:var(--dim);
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.foot b{font-family:var(--mono); font-weight:600; color:var(--ink)}
+.same{display:flex; gap:6px; margin-left:auto; flex-wrap:wrap}
+.same button{font-family:var(--mono); font-size:12px; padding:4px 9px; color:var(--dim); background:transparent}
+.same button:hover{color:var(--ink)}
+
+/* 60갑자 표 */
+.tablescroll{overflow-x:auto; padding-bottom:4px}
+.t60{display:grid; grid-template-columns:repeat(10,minmax(54px,1fr)); gap:3px; min-width:580px}
+.hd{font-family:var(--serif); font-size:14px; color:var(--dim); text-align:center; padding-bottom:4px}
+.cell{background:var(--inset); border:1px solid var(--line); border-radius:2px; padding:8px 2px 6px;
+  text-align:center; cursor:pointer}
+.cell:hover{background:#fff; border-color:var(--dim2)}
+.cell .gz{font-family:var(--serif); font-size:16px; color:var(--ink); display:block; line-height:1.2}
+.cell .no{font-family:var(--mono); font-size:9.5px; color:var(--dim2)}
+.cell.on{background:#fff; border-color:var(--accent)}
+.cell.on .gz{color:var(--accent)}
+.cell.on .no{color:var(--ink)}
+
+/* 역사 */
+.evts{display:grid; grid-template-columns:repeat(auto-fill,minmax(196px,1fr)); gap:3px}
+.ev{background:var(--inset); border:1px solid var(--line); border-radius:2px; padding:9px 11px;
+  display:flex; gap:9px; align-items:baseline; text-align:left}
+.ev .yr{font-family:var(--mono); font-size:12px; color:var(--dim2)}
+.ev .gz{font-family:var(--serif); font-size:14px; color:var(--dim)}
+.ev .nm{font-size:12.5px; color:var(--dim); margin-left:auto; text-align:right}
+.ev.match .gz{color:var(--accent)}
+.ev.on{border-color:var(--accent); background:#fff}
+.ev.on .nm{color:var(--ink)}
+
+/* 설명 */
+.notes{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:24px}
+.note h4{font-family:var(--serif); font-size:15px; margin:0 0 6px; color:var(--ink)}
+.note p{margin:0; font-size:13px; color:var(--dim)}
+.note b{color:var(--bone); font-weight:400; font-family:var(--mono); font-size:12.5px}
+
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr; gap:22px}
+  .wrap{padding:18px 14px 50px}
+  .top .hint{display:none}
+}
+@media (max-width:620px){
+  .lbl{font-size:30px}
+  .num{font-size:14px}
+  #gearL .lbl.cur,#gearR .lbl.cur{font-size:35px}
+  .hubtxt{font-size:15px} .hubnum{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms !important; animation-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="./" style="display:inline-block;margin:0 0 12px;font-size:14px;color:#1B4E8C">← 육십갑자 계산하기</a>
+
+  <div class="top">
+    <span class="cn">六十甲子</span>
+    <h1>육십갑자 톱니바퀴</h1>
+    <span class="hint">바퀴를 잡고 끌거나 ← → 키를 눌러 보세요</span>
+  </div>
+
+  <main class="stage">
+    <div class="panel">
+      <div class="gearbox">
+        <svg id="stage" viewBox="0 0 720 452" role="img" tabindex="0"
+             aria-label="십간 톱니바퀴와 십이지 톱니바퀴가 맞물린 그림">
+          <g id="gearL">
+            <g class="rot">
+              <path class="gear-body" id="bodyL"></path>
+              <circle class="pitch" id="pitchL"></circle>
+              <g id="ticksL"></g>
+            </g>
+            <g id="labelsL"></g>
+          </g>
+          <g id="gearR">
+            <g class="rot">
+              <path class="gear-body" id="bodyR"></path>
+              <circle class="pitch" id="pitchR"></circle>
+              <g id="ticksR"></g>
+            </g>
+            <g id="labelsR"></g>
+          </g>
+          <g id="window"></g>
+          <g id="hubs"></g>
+          <circle class="hit" id="hitL"></circle>
+          <circle class="hit" id="hitR"></circle>
+        </svg>
+      </div>
+      <div class="controls">
+        <button id="prev">◀ 이전 해</button>
+        <button id="next">다음 해 ▶</button>
+        <button id="play">한 해씩 돌리기</button>
+        <div class="slider">
+          <span class="edge" id="edgeMin">1392</span>
+          <input type="range" id="range" min="1392" max="2100" step="1" aria-label="연도 슬라이더">
+          <span class="edge" id="edgeMax">2100</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel readout">
+      <div class="yearline">
+        <input id="year" inputmode="numeric" autocomplete="off" aria-label="연도 입력">
+        <span class="unit">년</span>
+        <span class="hanja" id="hanja">丙午</span>
+      </div>
+      <div class="core">
+        <div class="big"><span class="g" id="bigG">병</span><span class="z" id="bigZ">오</span><span class="y">년</span></div>
+        <div class="nick"><span class="e" id="emoji">🐴</span><span class="c" id="colorName">붉은</span> <span id="animal">말</span>의 해</div>
+      </div>
+      <div class="evt hide" id="evt"></div>
+    </aside>
+  </main>
+
+  <div class="tabs">
+    <button class="tab" data-pane="calc"><span class="sign">÷</span>나눗셈으로 보기</button>
+    <button class="tab" data-pane="table"><span class="sign">60</span>육십갑자 표</button>
+    <button class="tab" data-pane="hist"><span class="sign">史</span>역사 속 간지</button>
+    <button class="tab" data-pane="why"><span class="sign">?</span>왜 예순 해인가</button>
+  </div>
+
+  <div id="drawer">
+    <section class="pane" id="pane-calc">
+      <p class="paneNote">연도를 10과 12로 각각 나눈 나머지가 톱니바퀴의 자리 번호입니다.</p>
+      <div class="grid2">
+        <div>
+          <h3>십간 · 10으로 나눈 나머지</h3>
+          <div class="eq" id="eqG"></div>
+          <div class="strip" id="stemStrip"></div>
+        </div>
+        <div>
+          <h3>십이지 · 12로 나눈 나머지</h3>
+          <div class="eq" id="eqZ"></div>
+          <div class="strip" id="branchStrip"></div>
+        </div>
+      </div>
+      <div class="foot">
+        육십갑자 <b id="ordinal">15</b>번째
+        <span class="same" id="same"></span>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-table">
+      <p class="paneNote">가로는 십간 열 칸, 아래로 내려갈수록 십이지가 열 칸씩 밀립니다. 칸을 누르면 가장 가까운 해로 갑니다.</p>
+      <div class="tablescroll">
+        <div class="t60" id="head60"></div>
+        <div class="t60" id="t60"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-hist">
+      <p class="paneNote">임진왜란, 병자호란, 갑오개혁… 사건 이름에 그해의 간지가 그대로 들어 있습니다. <span style="color:var(--accent)">색이 들어온 간지</span>가 이름과 맞아떨어지는 해입니다.</p>
+      <div class="evts" id="evts"></div>
+    </section>
+
+    <section class="pane" id="pane-why">
+      <div class="notes">
+        <div class="note">
+          <h4>왜 하필 60인가</h4>
+          <p>10과 12의 최소공배수가 60입니다. 십간 바퀴는 <b>6바퀴</b>, 십이지 바퀴는 <b>5바퀴</b>를 돌고 나서야 두 글자가 처음 짝으로 다시 만납니다.</p>
+        </div>
+        <div class="note">
+          <h4>왜 120가지가 아닌가</h4>
+          <p>10×12＝120이지만 실제로는 60가지뿐입니다. 두 바퀴는 맞물려 있어 따로 돌릴 수 없으니, 갑축·을자처럼 짝이 어긋난 조합은 아예 생기지 않습니다.</p>
+        </div>
+        <div class="note">
+          <h4>색과 동물</h4>
+          <p>색은 왼쪽 바퀴에서, 동물은 오른쪽 바퀴에서 옵니다. 십간은 둘씩 묶여 목·화·토·금·수, 즉 <b>청 적 황 백 흑</b>이 되고 십이지는 열두 짐승이 됩니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== 데이터 ===== */
+var GAN=['갑','을','병','정','무','기','경','신','임','계'];
+var GANH=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+var JI=['자','축','인','묘','진','사','오','미','신','유','술','해'];
+var JIH=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+var ANIMAL=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+var EMOJI=['🐭','🐮','🐯','🐰','🐲','🐍','🐴','🐑','🐵','🐔','🐶','🐷'];
+var OHAENG=[['목','푸른','--mok'],['화','붉은','--hwa'],['토','노란','--to'],['금','흰','--geum'],['수','검은','--su']];
+
+var EVENTS=[
+ [1392,'조선 건국','이성계가 고려를 무너뜨리고 조선을 세웠습니다.'],
+ [1398,'제1차 왕자의 난','태조의 아들들이 왕위를 두고 다투었고 이방원이 이겼습니다.'],
+ [1446,'훈민정음 반포','세종이 백성을 위해 만든 글자를 세상에 내놓았습니다.'],
+ [1592,'임진왜란','일본의 침략으로 7년 전쟁이 시작되었습니다.'],
+ [1597,'정유재란','왜군이 다시 쳐들어와 전쟁이 이어졌습니다.'],
+ [1623,'인조반정','서인이 광해군을 몰아내고 인조를 왕으로 세웠습니다.'],
+ [1636,'병자호란','청이 조선을 침입했고 인조는 삼전도에서 항복했습니다.'],
+ [1791,'신해박해(진산 사건)','윤지충이 제사를 거부해 처형된 첫 천주교 박해입니다.'],
+ [1801,'신유박해','정조 사후 순조 때 벌어진 대규모 천주교 박해입니다.'],
+ [1811,'홍경래의 난','평안도 차별과 세금 문제로 일어난 민란입니다.'],
+ [1866,'병인박해·제너럴셔먼호','대규모 천주교 박해와 미국 상선 사건이 겹친 해입니다.'],
+ [1871,'신미양요','제너럴셔먼호 사건을 빌미로 미국이 강화도를 공격했습니다.'],
+ [1876,'강화도 조약','일본과 맺은 불평등 조약으로 개항이 시작되었습니다.'],
+ [1882,'임오군란','차별받던 구식 군인들이 일으킨 폭동입니다.'],
+ [1884,'갑신정변','개화당이 사흘 동안 정권을 잡았다가 실패했습니다.'],
+ [1894,'동학농민운동·갑오개혁','농민 봉기와 개혁 정치가 함께 일어났습니다.'],
+ [1895,'을미사변','일본 낭인들이 경복궁에 들어가 명성황후를 시해했습니다.'],
+ [1896,'아관파천','고종이 러시아 공사관으로 거처를 옮겼습니다.'],
+ [1905,'을사늑약','일본이 외교권을 빼앗아 갔습니다.'],
+ [1910,'경술국치','대한제국이 일본에 강제로 병합되었습니다.']
+];
+
+/* ===== 계산 ===== */
+function mod(a,n){return ((a%n)+n)%n;}
+function ganIdx(y){return mod(y+6,10);}      // 0=갑
+function jiIdx(y){return mod(y+8,12);}       // 0=자
+function slotG(y){return mod(y,10);}         // 바퀴 자리(0=경)
+function slotZ(y){return mod(y,12);}         // 바퀴 자리(0=신)
+function ordinal(y){return mod(y-4,60)+1;}   // 갑자=1
+
+var MINY=1, MAXY=2999;
+var year=Math.min(MAXY,Math.max(MINY,new Date().getFullYear()));
+var nDisp=year, nTarget=year;
+var dragging=null, playing=false, playT=0, raf=0;
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== 기어 기하 ===== */
+var CY=222, CX1=176, CX2=506, R1=150, R2=180, TH=11, CLR=13;
+var LR1=102, LR2=130;
+var SVGNS='http://www.w3.org/2000/svg';
+function P(cx,cy,r,deg){var a=deg*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)];}
+function gearPath(cx,cy,N,rTip,rRoot,phase,frac){
+  var A=360/N, h=A*frac/2, d=[], p=P(cx,cy,rRoot,phase-h), i, c;
+  d.push('M'+p[0].toFixed(2)+','+p[1].toFixed(2));
+  for(i=0;i<N;i++){
+    c=i*A+phase;
+    p=P(cx,cy,rTip,c-h);    d.push('L'+p[0].toFixed(2)+','+p[1].toFixed(2));
+    p=P(cx,cy,rTip,c+h);    d.push('A'+rTip+','+rTip+' 0 0 1 '+p[0].toFixed(2)+','+p[1].toFixed(2));
+    p=P(cx,cy,rRoot,c+h);   d.push('L'+p[0].toFixed(2)+','+p[1].toFixed(2));
+    p=P(cx,cy,rRoot,c+A-h); d.push('A'+rRoot+','+rRoot+' 0 0 1 '+p[0].toFixed(2)+','+p[1].toFixed(2));
+  }
+  return d.join('')+'Z';
+}
+function el(tag,attrs){var e=document.createElementNS(SVGNS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+(function buildStatic(){
+  document.getElementById('bodyL').setAttribute('d',gearPath(CX1,CY,10,R1+TH,R1-CLR,0,0.42));
+  document.getElementById('bodyR').setAttribute('d',gearPath(CX2,CY,12,R2+TH,R2-CLR,15,0.42));
+  var pl=document.getElementById('pitchL'); pl.setAttribute('cx',CX1); pl.setAttribute('cy',CY); pl.setAttribute('r',R1);
+  var pr=document.getElementById('pitchR'); pr.setAttribute('cx',CX2); pr.setAttribute('cy',CY); pr.setAttribute('r',R2);
+  var i,a,p1,p2,g;
+  g=document.getElementById('ticksL');
+  for(i=0;i<10;i++){a=i*36; p1=P(CX1,CY,LR1+20,a); p2=P(CX1,CY,LR1+28,a);
+    g.appendChild(el('line',{'class':'tick',x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1]}));}
+  g=document.getElementById('ticksR');
+  for(i=0;i<12;i++){a=180-i*30; p1=P(CX2,CY,LR2+20,a); p2=P(CX2,CY,LR2+28,a);
+    g.appendChild(el('line',{'class':'tick',x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1]}));}
+
+  var w=document.getElementById('window'), MX=CX1+R1, br=[[-96,-40],[96,-40],[-96,50],[96,50]], k;
+  for(k=0;k<4;k++){
+    var dx=br[k][0]>0?-1:1, dy=br[k][1]>0?-1:1, x=MX+br[k][0], y=CY+br[k][1];
+    w.appendChild(el('path',{'class':'bracket',d:'M'+(x+16*dx)+','+y+'H'+x+'V'+(y+13*dy)}));
+  }
+  w.appendChild(el('line',{'class':'meshline',x1:MX,y1:CY-16,x2:MX,y2:CY+16}));
+
+  var h=document.getElementById('hubs');
+  [[CX1,'십간','÷ 10'],[CX2,'십이지','÷ 12']].forEach(function(o){
+    h.appendChild(el('circle',{'class':'hub',cx:o[0],cy:CY,r:44}));
+    var t1=el('text',{'class':'hubtxt',x:o[0],y:CY-2}); t1.textContent=o[1]; h.appendChild(t1);
+    var t2=el('text',{'class':'hubnum',x:o[0],y:CY+15}); t2.textContent=o[2]; h.appendChild(t2);
+  });
+
+  function labels(host,n,names){
+    var wrap=document.getElementById(host);
+    for(var j=0;j<n;j++){
+      var gg=el('g',{}), t=el('text',{'class':'lbl',y:0,dy:'0.34em'}), u=el('text',{'class':'num',y:20});
+      t.textContent=names[j][0]; u.textContent=names[j][1];
+      gg.appendChild(t); gg.appendChild(u); wrap.appendChild(gg);
+    }
+  }
+  var nl=[],nr=[];
+  for(i=0;i<10;i++) nl.push([GAN[mod(i+6,10)], i]);
+  for(i=0;i<12;i++) nr.push([JI[mod(i+8,12)], i]);
+  labels('labelsL',10,nl); labels('labelsR',12,nr);
+
+  var hl=document.getElementById('hitL'); hl.setAttribute('cx',CX1); hl.setAttribute('cy',CY); hl.setAttribute('r',R1+TH);
+  var hr=document.getElementById('hitR'); hr.setAttribute('cx',CX2); hr.setAttribute('cy',CY); hr.setAttribute('r',R2+TH);
+})();
+
+var rotL=document.querySelector('#gearL .rot'), rotR=document.querySelector('#gearR .rot');
+var labL=document.getElementById('labelsL').children, labR=document.getElementById('labelsR').children;
+
+function setLabel(g,on){
+  g.firstChild.setAttribute('class', on?'lbl cur':'lbl');
+  var u=g.lastChild;
+  u.setAttribute('class', on?'num big':'num');
+  u.setAttribute('y', on?38:20);
+}
+function drawGears(n){
+  var r1=-36*n, r2=30*n, i, a, p;
+  rotL.setAttribute('transform','rotate('+r1.toFixed(3)+','+CX1+','+CY+')');
+  rotR.setAttribute('transform','rotate('+r2.toFixed(3)+','+CX2+','+CY+')');
+  var curG=mod(Math.round(n),10), curZ=mod(Math.round(n),12);
+  for(i=0;i<10;i++){
+    a=i*36+r1; p=P(CX1,CY,LR1,a);
+    labL[i].setAttribute('transform','translate('+p[0].toFixed(2)+','+p[1].toFixed(2)+')');
+    setLabel(labL[i], i===curG);
+  }
+  for(i=0;i<12;i++){
+    a=180-i*30+r2; p=P(CX2,CY,LR2,a);
+    labR[i].setAttribute('transform','translate('+p[0].toFixed(2)+','+p[1].toFixed(2)+')');
+    setLabel(labR[i], i===curZ);
+  }
+}
+
+/* ===== 서랍 속 표 만들기 ===== */
+var stemStrip=document.getElementById('stemStrip'), branchStrip=document.getElementById('branchStrip');
+function strip(host,names,rem){
+  for(var i=0;i<names.length;i++){
+    var d=document.createElement('div'); d.className='cellmini';
+    d.innerHTML='<span class="k">'+names[i]+'</span><span class="v">'+rem[i]+'</span>';
+    host.appendChild(d);
+  }
+}
+strip(stemStrip,GAN,GAN.map(function(_,i){return mod(i+4,10);}));
+strip(branchStrip,JI,JI.map(function(_,i){return mod(i+4,12);}));
+
+var head=document.getElementById('head60'), t60=document.getElementById('t60'), cells=[];
+for(var c=0;c<10;c++){var hd=document.createElement('div'); hd.className='hd'; hd.textContent=GAN[c]; head.appendChild(hd);}
+for(var k=0;k<60;k++){
+  var cell=document.createElement('button');
+  cell.className='cell'; cell.type='button';
+  cell.innerHTML='<span class="gz">'+GAN[k%10]+JI[k%12]+'</span><span class="no">'+(k+1)+'</span>';
+  (function(kk){cell.addEventListener('click',function(){
+    var base=mod(kk+4-year,60); setYear(year+(base>30?base-60:base),true);
+  });})(k);
+  t60.appendChild(cell); cells.push(cell);
+}
+
+var evtHost=document.getElementById('evts'), evCards=[];
+EVENTS.forEach(function(e){
+  var b=document.createElement('button'); b.className='ev'; b.type='button';
+  var gz=GAN[ganIdx(e[0])]+JI[jiIdx(e[0])];
+  if(e[1].indexOf(gz)>=0) b.className+=' match';
+  b.innerHTML='<span class="yr">'+e[0]+'</span><span class="gz">'+gz+'</span><span class="nm">'+e[1]+'</span>';
+  b.addEventListener('click',function(){setYear(e[0],true);});
+  evtHost.appendChild(b); evCards.push(b);
+});
+
+/* ===== 화면 갱신 ===== */
+var $=function(id){return document.getElementById(id);};
+function render(){
+  var g=ganIdx(year), z=jiIdx(year), sg=slotG(year), sz=slotZ(year), o=ordinal(year);
+  var oh=OHAENG[Math.floor(g/2)];
+  document.documentElement.style.setProperty('--accent','var('+oh[2]+')');
+
+  if(document.activeElement!==$('year')) $('year').value=year;
+  $('hanja').textContent=GANH[g]+JIH[z];
+  $('bigG').textContent=GAN[g]; $('bigZ').textContent=JI[z];
+  $('colorName').textContent=oh[1]; $('animal').textContent=ANIMAL[z]; $('emoji').textContent=EMOJI[z];
+  $('ordinal').textContent=o;
+
+  $('eqG').innerHTML=year+' ÷ 10 = '+Math.floor(year/10)+' … <span class="r">'+sg+'</span>'+
+    ' <span style="color:var(--dim2)">→</span> <span class="a">'+GAN[g]+'</span>';
+  $('eqZ').innerHTML=year+' ÷ 12 = '+Math.floor(year/12)+' … <span class="r">'+sz+'</span>'+
+    ' <span style="color:var(--dim2)">→</span> <span class="b">'+JI[z]+'</span>';
+
+  var i;
+  for(i=0;i<10;i++) stemStrip.children[i].className='cellmini'+(i===g?' on':'');
+  for(i=0;i<12;i++) branchStrip.children[i].className='cellmini'+(i===z?' on':'');
+  for(i=0;i<60;i++) cells[i].className='cell'+(i===o-1?' on':'');
+
+  var s=$('same'); s.innerHTML='';
+  [-120,-60,60,120].forEach(function(d){
+    var y=year+d; if(y<MINY||y>MAXY) return;
+    var b=document.createElement('button'); b.type='button'; b.textContent=y+'년';
+    b.addEventListener('click',function(){setYear(y,true);}); s.appendChild(b);
+  });
+
+  var ev=$('evt'), found=null;
+  for(i=0;i<EVENTS.length;i++){ evCards[i].classList.toggle('on',EVENTS[i][0]===year); if(EVENTS[i][0]===year) found=EVENTS[i]; }
+  if(found){ ev.className='evt'; ev.innerHTML='<strong>'+found[1]+'</strong> · '+found[2]; }
+  else ev.className='evt hide';
+
+  var r=$('range'), lo=Math.min(1392,year), hi=Math.max(2100,year);
+  r.min=lo; r.max=hi; r.value=year;
+  $('edgeMin').textContent=lo; $('edgeMax').textContent=hi;
+}
+
+/* ===== 상태 변경 ===== */
+function setYear(y,animate){
+  y=Math.min(MAXY,Math.max(MINY,Math.round(y)));
+  year=y; nTarget=y;
+  if(animate&&!reduce){
+    var d=mod(nTarget-nDisp,60); if(d>30)d-=60;
+    nDisp=nTarget-d; start();
+  }else{ nDisp=nTarget; drawGears(nDisp); }
+  render();
+}
+function start(){ if(!raf) raf=requestAnimationFrame(loop); }
+function loop(){
+  raf=0;
+  var d=nTarget-nDisp;
+  if(Math.abs(d)<0.0015){ nDisp=nTarget; drawGears(nDisp); }
+  else { nDisp+=d*0.17; drawGears(nDisp); raf=requestAnimationFrame(loop); }
+  if(playing){
+    var now=performance.now();
+    if(now-playT>620){ playT=now; setYear(year+1,true); }
+    start();
+  }
+}
+
+/* ===== 탭 ===== */
+var tabs=document.querySelectorAll('.tab'), drawer=$('drawer'), openPane=null;
+function showPane(name){
+  if(openPane===name) name=null;
+  openPane=name;
+  drawer.classList.toggle('open',!!name);
+  for(var i=0;i<tabs.length;i++){
+    var t=tabs[i], p=$('pane-'+t.dataset.pane), on=(t.dataset.pane===name);
+    t.classList.toggle('on',on); t.setAttribute('aria-expanded',on?'true':'false');
+    p.className='pane'+(on?' on':'');
+  }
+}
+for(var ti=0;ti<tabs.length;ti++){
+  tabs[ti].addEventListener('click',function(){showPane(this.dataset.pane);});
+}
+
+/* ===== 조작 ===== */
+$('prev').addEventListener('click',function(){setYear(year-1,true);});
+$('next').addEventListener('click',function(){setYear(year+1,true);});
+$('play').addEventListener('click',function(){
+  playing=!playing; this.textContent=playing?'멈추기':'한 해씩 돌리기';
+  playT=performance.now(); if(playing) start();
+});
+$('range').addEventListener('input',function(){setYear(+this.value,true);});
+$('year').addEventListener('input',function(){
+  var v=this.value.replace(/[^0-9]/g,''); this.value=v;
+  if(v!=='') setYear(+v,true);
+});
+$('year').addEventListener('blur',function(){this.value=year;});
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowLeft'){setYear(year-1,true); e.preventDefault();}
+  else if(e.key==='ArrowRight'){setYear(year+1,true); e.preventDefault();}
+  else if(e.key===' '&&e.target.id==='stage'){$('play').click(); e.preventDefault();}
+});
+
+/* 바퀴 끌기 */
+var svg=$('stage');
+function svgPt(evt){
+  var pt=svg.createSVGPoint(); pt.x=evt.clientX; pt.y=evt.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function angleAt(p,cx){return Math.atan2(p.y-CY,p.x-cx)*180/Math.PI;}
+function beginDrag(which,evt){
+  var cx=which==='L'?CX1:CX2, p=svgPt(evt);
+  dragging={w:which,cx:cx,last:angleAt(p,cx),n:nDisp};
+  playing=false; $('play').textContent='한 해씩 돌리기';
+  evt.target.setPointerCapture(evt.pointerId);
+  evt.target.classList.add('dragging'); evt.preventDefault();
+}
+function moveDrag(evt){
+  if(!dragging) return;
+  var p=svgPt(evt), a=angleAt(p,dragging.cx), d=a-dragging.last;
+  while(d>180)d-=360; while(d<-180)d+=360;
+  dragging.last=a;
+  dragging.n += dragging.w==='L' ? -d/36 : d/30;
+  dragging.n=Math.min(MAXY,Math.max(MINY,dragging.n));
+  nDisp=dragging.n; nTarget=dragging.n;
+  drawGears(nDisp);
+  var y=Math.round(nDisp);
+  if(y!==year){ year=y; render(); }
+}
+function endDrag(evt){
+  if(!dragging) return;
+  if(evt&&evt.target.classList) evt.target.classList.remove('dragging');
+  dragging=null; setYear(year,true);
+}
+['L','R'].forEach(function(w){
+  var h=$('hit'+w);
+  h.addEventListener('pointerdown',function(e){beginDrag(w,e);});
+  h.addEventListener('pointermove',moveDrag);
+  h.addEventListener('pointerup',endDrag);
+  h.addEventListener('pointercancel',endDrag);
+});
+
+/* 시작 */
+render();
+if(reduce){ drawGears(year); }
+else { nDisp=year-7; drawGears(nDisp); nTarget=year; setTimeout(start,120); }
+})();
+</script>
+</body>
+</html>
